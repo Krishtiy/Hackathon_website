@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 
@@ -23,7 +23,7 @@ const TeamView = () => {
     if (user.teamId) {
       const fetchMyTeam = async () => {
         try {
-          const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams/myteam');
+          const { data } = await apiClient.get('/teams/myteam');
           setTeam(data);
         } catch (error) {
           showModal(error.response?.data?.message || 'Could not fetch team details');
@@ -42,9 +42,9 @@ const TeamView = () => {
     if (!teamName) return showModal("Please enter a team name.");
 
     try {
-      await axios.post('https://hackathon-website-7e35.onrender.com/api/teams', { name: teamName });
+      await apiClient.post('/teams', { name: teamName });
 
-      const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/auth/profile');
+      const { data } = await apiClient.get('/auth/profile');
       const token = localStorage.getItem('token');
       login(token, data);
 
@@ -59,8 +59,8 @@ const TeamView = () => {
     if (!email) return showModal('Please enter an email.');
 
     try {
-      const { data } = await axios.post(
-        `https://hackathon-website-7e35.onrender.com/api/teams/${team._id}/members`,
+      const { data } = await apiClient.post(
+        `/teams/${team._id}/members`,
         { email }
       );
 

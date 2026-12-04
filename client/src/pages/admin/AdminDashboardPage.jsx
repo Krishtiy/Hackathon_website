@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import Card from '../../components/Card';
+import ErrorBoundary from '../../components/ErrorBoundary';
+import { TableSkeleton } from '../../components/Skeleton';
 import {
   Users,
   DollarSign,
@@ -8,14 +10,14 @@ import {
   Award
 } from '../../components/icons';
 
-// Admin Subviews
-import UserManagementView from './UserManagementView';
-import TeamPaymentsView from './TeamPaymentsView';
-import Round1QuestionsView from './Round1QuestionsView';
-import Round1ResultsView from './Round1ResultsView';
-import Round2SettingsView from './Round2SettingsView';
-import SubmissionsView from './SubmissionsView';
-import CertificateView from './CertificateView';
+// Code-split Admin Subviews
+const UserManagementView = lazy(() => import('./UserManagementView'));
+const TeamPaymentsView = lazy(() => import('./TeamPaymentsView'));
+const Round1QuestionsView = lazy(() => import('./Round1QuestionsView'));
+const Round1ResultsView = lazy(() => import('./Round1ResultsView'));
+const Round2SettingsView = lazy(() => import('./Round2SettingsView'));
+const SubmissionsView = lazy(() => import('./SubmissionsView'));
+const CertificateView = lazy(() => import('./CertificateView'));
 
 const AdminDashboardPage = () => {
   const [activeView, setActiveView] = useState('users');
@@ -136,7 +138,11 @@ const AdminDashboardPage = () => {
               rounded-xl
             "
           >
-            {renderActiveView()}
+            <ErrorBoundary>
+              <Suspense fallback={<TableSkeleton rows={6} />}>
+                {renderActiveView()}
+              </Suspense>
+            </ErrorBoundary>
           </Card>
         </main>
 

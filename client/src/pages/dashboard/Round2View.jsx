@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
@@ -25,14 +25,14 @@ const Round2View = () => {
         try {
           setLoading(true);
 
-          const stateRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/state');
+          const stateRes = await apiClient.get('/state');
           setHackathonState(stateRes.data);
 
-          const teamRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams/myteam');
+          const teamRes = await apiClient.get('/teams/myteam');
           setTeam(teamRes.data);
 
           if (stateRes.data.round1Status === 'Completed') {
-            const resultsRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams/results/1');
+            const resultsRes = await apiClient.get('/teams/results/1');
             const rankedTeams = resultsRes.data;
             const cutoff = Math.ceil(rankedTeams.length * 0.3);
 
@@ -42,16 +42,16 @@ const Round2View = () => {
 
           if (stateRes.data.round2Status === 'Active') {
             try {
-              const problemRes = await axios.get(
-                'https://hackathon-website-7e35.onrender.com/api/questions?round=2'
+              const problemRes = await apiClient.get(
+                '/questions?round=2'
               );
               if (problemRes.data.length > 0) setProblem(problemRes.data[0]);
             } catch {}
           }
 
           try {
-            const subRes = await axios.get(
-              'https://hackathon-website-7e35.onrender.com/api/submissions/myteam/2'
+            const subRes = await apiClient.get(
+              '/submissions/myteam/2'
             );
             setMySubmission(subRes.data);
           } catch {}
@@ -81,8 +81,8 @@ const Round2View = () => {
     formData.append('submissionNotes', submissionNotes);
 
     try {
-      const { data } = await axios.post(
-        'https://hackathon-website-7e35.onrender.com/api/submissions/round2',
+      const { data } = await apiClient.post(
+        '/submissions/round2',
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );

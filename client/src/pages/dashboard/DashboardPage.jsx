@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import Card from '../../components/Card';
+import ErrorBoundary from '../../components/ErrorBoundary';
+import { CardSkeleton } from '../../components/Skeleton';
 import { Users, DollarSign, ClipboardList, Code, Award } from '../../components/icons';
 
-import TeamView from './TeamView';
-import PaymentView from './PaymentView';
-import Round1View from './Round1View';
-import Round2View from './Round2View';
-import ResultsView from './ResultsView';
+const TeamView = lazy(() => import('./TeamView'));
+const PaymentView = lazy(() => import('./PaymentView'));
+const Round1View = lazy(() => import('./Round1View'));
+const Round2View = lazy(() => import('./Round2View'));
+const ResultsView = lazy(() => import('./ResultsView'));
 
 const DashboardPage = () => {
   const [activeView, setActiveView] = useState('team');
@@ -115,7 +117,11 @@ const DashboardPage = () => {
               shadow-[0_0_40px_rgba(0,255,127,0.15)]
             "
           >
-            {views[activeView]}
+            <ErrorBoundary>
+              <Suspense fallback={<CardSkeleton />}>
+                {views[activeView]}
+              </Suspense>
+            </ErrorBoundary>
           </Card>
         </main>
       </div>

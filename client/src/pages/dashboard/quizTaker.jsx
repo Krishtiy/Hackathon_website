@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 
@@ -74,7 +74,7 @@ const QuizTaker = () => {
     );
 
     try {
-      const { data } = await axios.post('https://hackathon-website-7e35.onrender.com/api/quiz/submit/1', {
+      const { data } = await apiClient.post('/quiz/submit/1', {
         submissionId: quizData.submissionId,
         answers: formattedAnswers
       });

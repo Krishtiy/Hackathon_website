@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 
@@ -15,10 +15,10 @@ const CreateTeamForm = () => {
     }
 
     try {
-      await axios.post('https://hackathon-website-7e35.onrender.com/api/teams', { name: teamName });
+      await apiClient.post('/teams', { name: teamName });
 
       // Fetch updated profile
-      const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/auth/profile');
+      const { data } = await apiClient.get('/auth/profile');
       const token = localStorage.getItem('token');
       login(token, data);
 

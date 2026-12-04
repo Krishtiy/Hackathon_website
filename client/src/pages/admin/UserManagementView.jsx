@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 
 const UserManagementView = () => {
@@ -11,7 +11,7 @@ const UserManagementView = () => {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/auth/users');
+        const { data } = await apiClient.get('/auth/users');
         setUsers(data);
       } catch (error) {
         const message = error.response?.data?.message || 'Failed to fetch users';
@@ -27,8 +27,7 @@ const UserManagementView = () => {
     if (!window.confirm('Are you sure? This action cannot be undone.')) return;
 
     try {
-      await axios.delete(`https://hackathon-website-7e35.onrender.com
-/api/auth/users/${userId}`);
+      await apiClient.delete(`/auth/users/${userId}`);
       showModal('User removed successfully', 'success');
       setUsers(prev => prev.filter(u => u._id !== userId));
     } catch (error) {

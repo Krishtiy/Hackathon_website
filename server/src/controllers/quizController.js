@@ -2,6 +2,9 @@ const State = require('../models/State');
 const Team = require('../models/Team');
 const Question = require('../models/Question');
 const Submission = require('../models/Submission');
+const LeaderboardService = require('../services/leaderboardService');
+const { getOrSetCache, invalidateCache } = require('../services/cacheService');
+const { submissionQueue } = require('../queues/submissionQueue');
 
 // @desc    Participant: Start the quiz
 // @route   GET /api/quiz/start/1
@@ -36,8 +39,10 @@ exports.startQuiz = async (req, res) => {
       startTime: startTime
     });
 
-    // 5. Fetch and send questions (without answers)
-    const questions = await Question.find({ round: 1 }).select('-correctOption');
+    // 5. Fetch and send questions (cached 60s in Redis, without answers)
+    const questions = await getOrSetCache('questions:round:1', 60, () =>
+      Question.find({ round: 1 }).select('-correctOption').lean()
+    );
 
     res.json({
       submissionId: submission._id,
@@ -73,6 +78,21 @@ exports.submitQuiz = async (req, res) => {
       return res.status(400).json({ message: 'Time limit exceeded. Submission rejected.' });
     }
 
+    // Async queue mode for high-burst submissions (returns 202 + SSE stream updates)
+    if (req.query.async === 'true') {
+      const job = await submissionQueue.add('grade-quiz', {
+        submissionId,
+        answers,
+        teamId: submission.team?.toString()
+      });
+      await invalidateCache('teams:results:*');
+      return res.status(202).json({
+        message: 'Quiz queued for evaluation',
+        jobId: job.id,
+        submissionId
+      });
+    }
+
     const questions = await Question.find({ round: 1 }).select('correctOption');
     const answerMap = {};
     questions.forEach(q => {
@@ -86,13 +106,13 @@ exports.submitQuiz = async (req, res) => {
       }
     }
 
-    const submissionTimeInSeconds = (endTime.getTime() - submission.startTime.getTime()) / 1000;
     submission.endTime = endTime;
     submission.answers = answers;
     submission.score = score;
     await submission.save();
     
     await updateTeamAverage(submission.team);
+    await invalidateCache('teams:results:*');
 
     res.json({
       message: 'Quiz submitted successfully!',
@@ -106,7 +126,7 @@ exports.submitQuiz = async (req, res) => {
   }
 };
 
-// --- Helper function to update team average ---
+// --- Helper function to update team average & Redis ZSET leaderboard ---
 const updateTeamAverage = async (teamId) => {
   const submissions = await Submission.find({ team: teamId, round: 1, endTime: { $exists: true } });
   
@@ -127,6 +147,8 @@ const updateTeamAverage = async (teamId) => {
       round1AvgSubmissionTime: avgTime,
       round1Status: 'completed'
     });
+
+    await LeaderboardService.updateScore(teamId, avgScore, avgTime);
   }
 };
 

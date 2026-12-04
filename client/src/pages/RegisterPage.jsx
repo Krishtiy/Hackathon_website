@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useNavigate, Link } from 'react-router-dom';
 import Button from '../components/Button';
-import axios from 'axios';
+import apiClient from '../utils/apiClient';
 
 const RegisterPage = () => {
   const { showModal } = useAppContext();
@@ -36,10 +36,7 @@ const RegisterPage = () => {
     }
 
     try {
-      await axios.post(
-        'https://hackathon-website-7e35.onrender.com/api/auth/register',
-        { name, email, college, phone, password }
-      );
+      await apiClient.post('/auth/register', { name, email, college, phone, password });
 
       showModal("Registration successful! Please log in.", "success");
       navigate('/login');

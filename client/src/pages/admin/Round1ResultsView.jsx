@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import { Award } from '../../components/icons';
+import { TableSkeleton } from '../../components/Skeleton';
+import VirtualLeaderboard from '../../components/VirtualLeaderboard';
 
 const Round1ResultsView = () => {
   const { user, showModal } = useAppContext();
@@ -14,7 +16,7 @@ const Round1ResultsView = () => {
       const fetchResults = async () => {
         try {
           setLoading(true);
-          const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams/results/1');
+          const { data } = await apiClient.get('/teams/results/1');
           setRankedTeams(data);
         } catch (error) {
           showModal(error.response?.data?.message || 'Failed to fetch results');
@@ -28,8 +30,8 @@ const Round1ResultsView = () => {
 
   const qualifyingCount = Math.ceil(rankedTeams.length * 0.3);
 
-  if (!user) return <p className="text-center text-[#00e5ff]">Loading…</p>;
-  if (loading) return <p className="text-center text-[#00e5ff] animate-pulse">Loading results…</p>;
+  if (!user) return <TableSkeleton rows={5} />;
+  if (loading) return <TableSkeleton rows={6} />;
 
   return (
     <div className="animate-fadeIn space-y-8">
@@ -61,8 +63,16 @@ const Round1ResultsView = () => {
         <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#00ff7f] to-transparent mt-4 opacity-80"></div>
       </div>
 
-      {/* Leaderboard Table */}
-      <div className="
+      {/* Leaderboard Table (Virtualized for 100+ teams, standard table for small lists) */}
+      {rankedTeams.length > 50 ? (
+        <VirtualLeaderboard
+          teams={rankedTeams.map((t) => ({
+            ...t,
+            points: Number(t.round1FinalScore?.toFixed(2) || 0),
+          }))}
+        />
+      ) : (
+        <div className="
         overflow-x-auto rounded-xl
         border border-[#00e5ff33]
         shadow-[0_0_20px_rgba(0,229,255,0.2)]
@@ -146,7 +156,8 @@ const Round1ResultsView = () => {
             })}
           </tbody>
         </table>
-      </div>
+        </div>
+      )}
 
     </div>
   );

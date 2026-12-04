@@ -170,19 +170,21 @@ const deleteTeam = async (req, res) => {
   }
 };
 
-// @desc    Admin: Get ranked results for Round 1
+// @desc    Admin: Get ranked results for Round 1 (cached 15s in Redis)
 // @route   GET /api/teams/results/1
 const getRound1Results = async (req, res) => {
   try {
-    // 1. Find all teams that have completed payment
-    const teams = await Team.find({ paymentStatus: 'completed' })
-      .select('name round1FinalScore round1AvgSubmissionTime members')
-      .populate('leader', 'name')
-      .sort({ round1FinalScore: -1, round1AvgSubmissionTime: 1 }); // 2. Sort by score (high to low), then time (low to high)
+    const { getOrSetCache } = require('../services/cacheService');
+    const teams = await getOrSetCache('teams:results:round1', 15, () =>
+      Team.find({ paymentStatus: 'completed' })
+        .select('name round1FinalScore round1AvgSubmissionTime members')
+        .populate('leader', 'name')
+        .sort({ round1FinalScore: -1, round1AvgSubmissionTime: 1 })
+        .lean()
+    );
 
     res.json(teams);
-  } catch (error)
- {
+  } catch (error) {
     console.error('getRound1Results error', error);
     res.status(500).json({ message: 'Server error' });
   }

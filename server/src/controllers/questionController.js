@@ -1,4 +1,5 @@
 const Question = require('../models/Question');
+const { getOrSetCache, invalidateCache } = require('../services/cacheService');
 
 // @desc    Admin: Create a new question
 // @route   POST /api/questions
@@ -15,6 +16,7 @@ const createQuestion = async (req, res) => {
       
       const newQuestion = { round, title, options, correctOption };
       const q = await Question.create(newQuestion);
+      await invalidateCache('questions:round:*');
       return res.status(201).json(q);
     }
 
@@ -27,6 +29,7 @@ const createQuestion = async (req, res) => {
       
       const newQuestion = { round, title, description, deadline: deadline || null };
       const q = await Question.create(newQuestion);
+      await invalidateCache('questions:round:*');
       return res.status(201).json(q);
     }
     
@@ -41,12 +44,14 @@ const createQuestion = async (req, res) => {
   }
 };
 
-// @desc    List questions for a round (for users)
+// @desc    List questions for a round (for users, cached 60s in Redis)
 // @route   GET /api/questions
 const listQuestions = async (req, res) => {
   try {
     const round = parseInt(req.query.round) || 1;
-    const questions = await Question.find({ round }).select('-correctOption');
+    const questions = await getOrSetCache(`questions:round:${round}`, 60, () =>
+      Question.find({ round }).select('-correctOption').lean()
+    );
     res.json(questions);
   } catch (error) {
     console.error('listQuestions error', error);
@@ -63,6 +68,7 @@ const deleteQuestion = async (req, res) => {
       return res.status(404).json({ message: 'Question not found' });
     }
     await question.deleteOne();
+    await invalidateCache('questions:round:*');
     res.json({ message: 'Question removed' });
   } catch (error) {
     console.error('deleteQuestion error', error);
@@ -90,6 +96,7 @@ const updateQuestion = async (req, res) => {
     }
 
     const updatedQuestion = await question.save();
+    await invalidateCache('questions:round:*');
     res.json(updatedQuestion);
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });

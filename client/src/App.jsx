@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAppContext } from './context/AppContext';
 
@@ -6,18 +6,16 @@ import { useAppContext } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Modal from './components/Modal';
+import ErrorBoundary from './components/ErrorBoundary';
+import { CardSkeleton } from './components/Skeleton';
 
-// Public Pages
-import HomePage from './pages/HomePage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-
-// Participant Dashboard
-import DashboardPage from './pages/dashboard/DashboardPage';
-import QuizTaker from './pages/dashboard/quizTaker';
-
-// Admin Dashboard
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+// Code-split Pages (loaded on demand)
+const HomePage = lazy(() => import('./pages/HomePage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage'));
+const QuizTaker = lazy(() => import('./pages/dashboard/quizTaker'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
 
 // --- 1. THE CORRECT, WORKING PROTECTED ROUTE ---
 // We define it right here so we know it's the correct version.
@@ -26,8 +24,12 @@ const ProtectedRoute = ({ children, role }) => {
 
   // This check waits for the AppContext to finish loading the user
   if (user === null) {
-    // Show a loading screen while we verify the user
-    return <div className="text-center p-10 text-white">Loading...</div>;
+    // Show a skeleton loader while we verify the user
+    return (
+      <div className="max-w-4xl mx-auto p-10">
+        <CardSkeleton />
+      </div>
+    );
   }
   
   // After loading, check if they are logged in
@@ -56,7 +58,9 @@ export default function App() {
       <Navbar />
       
       <main>
-        <Routes>
+        <ErrorBoundary>
+          <Suspense fallback={<div className="max-w-5xl mx-auto p-10"><CardSkeleton /></div>}>
+            <Routes>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -94,7 +98,9 @@ export default function App() {
 
           {/* Catch-all route (redirects to home) */}
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
       </main>
       
       <Footer />

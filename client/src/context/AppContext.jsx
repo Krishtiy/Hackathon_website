@@ -1,5 +1,5 @@
 import React, { useState, createContext, useContext, useEffect } from 'react';
-import axios from 'axios'; // 1. Import axios
+import apiClient from '../utils/apiClient';
 
 // Create the context
 export const AppContext = createContext();
@@ -9,15 +9,6 @@ export const useAppContext = () => {
   return useContext(AppContext);
 };
 
-// 2. Helper function: Sets the auth token for all future axios requests
-const setAuthToken = (token) => {
-  if (token) {
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  } else {
-    delete axios.defaults.headers.common['Authorization'];
-  }
-};
-
 // Create the Provider component
 export const AppProvider = ({ children }) => {
   // 3. Initialize state from localStorage
@@ -25,16 +16,12 @@ export const AppProvider = ({ children }) => {
   const [user, setUser] = useState(null); // Replaces 'auth'
   const [modal, setModal] = useState({ message: '', type: 'error' });
 
-  // 4. This effect runs when the app loads or when 'token' changes
+  // 4. Sync token with localStorage (apiClient interceptor injects Authorization header)
   useEffect(() => {
     if (token) {
-      // Token exists, save it to localStorage & set axios header
       localStorage.setItem('token', token);
-      setAuthToken(token);
     } else {
-      // No token, clear localStorage & axios header
       localStorage.removeItem('token');
-      setAuthToken(null);
     }
   }, [token]);
 
@@ -44,7 +31,7 @@ export const AppProvider = ({ children }) => {
       if (token) {
         try {
           // If we have a token, get the user's profile
-          const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/auth/profile');
+          const { data } = await apiClient.get('/auth/profile');
           setUser(data); // Save the user data
         } catch (error) {
           // If token is invalid, log them out

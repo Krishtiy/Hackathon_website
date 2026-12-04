@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 
@@ -15,7 +15,7 @@ const SubmissionsView = () => {
       const fetchSubmissions = async () => {
         try {
           setLoading(true);
-          const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/submissions/round/2');
+          const { data } = await apiClient.get('/submissions/round/2');
           setSubmissions(data);
         } catch (error) {
           showModal(error.response?.data?.message || 'Failed to fetch submissions');
@@ -31,8 +31,7 @@ const SubmissionsView = () => {
     if (!window.confirm("Advance this team to Finale?")) return;
 
     try {
-      await axios.post(`https://hackathon-website-7e35.onrender.com
-/api/teams/${teamId}/advance`);
+      await apiClient.post(`/teams/${teamId}/advance`);
       showModal('Team advanced to finale!', 'success');
 
       setSubmissions(prev =>

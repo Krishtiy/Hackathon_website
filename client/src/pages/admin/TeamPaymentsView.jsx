@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 
@@ -11,7 +11,7 @@ const TeamPaymentsView = () => {
   const fetchTeams = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams');
+      const { data } = await apiClient.get('/teams');
       setTeams(data);
     } catch (error) {
       showModal(error.response?.data?.message || 'Failed to fetch teams');
@@ -26,8 +26,7 @@ const TeamPaymentsView = () => {
 
   const handleVerify = async (teamId) => {
     try {
-      await axios.post(`https://hackathon-website-7e35.onrender.com
-/api/teams/${teamId}/verify-payment`);
+      await apiClient.post(`/teams/${teamId}/verify-payment`);
       showModal('Payment verified!', 'success');
       setTeams(prev =>
         prev.map(team =>
@@ -44,8 +43,7 @@ const TeamPaymentsView = () => {
       return;
 
     try {
-      await axios.delete(`https://hackathon-website-7e35.onrender.com
-/api/teams/${teamId}`);
+      await apiClient.delete(`/teams/${teamId}`);
       showModal('Team deleted successfully', 'success');
       setTeams(prev => prev.filter(team => team._id !== teamId));
     } catch (error) {

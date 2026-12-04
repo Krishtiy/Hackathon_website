@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 
@@ -14,7 +14,7 @@ const PaymentView = () => {
   useEffect(() => {
     const fetchMyTeam = async () => {
       try {
-        const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams/myteam');
+        const { data } = await apiClient.get('/teams/myteam');
         setTeam(data);
       } catch (error) {
         showModal(error.response?.data?.message || 'Could not fetch team details');
@@ -40,8 +40,8 @@ const PaymentView = () => {
     formData.append('proof', file);
 
     try {
-      const { data } = await axios.post(
-        'https://hackathon-website-7e35.onrender.com/api/payments/submit-proof',
+      const { data } = await apiClient.post(
+        '/payments/submit-proof',
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );

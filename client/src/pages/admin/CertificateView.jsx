@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
@@ -19,7 +19,7 @@ const CertificateView = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const { data } = await axios.get(`${API_BASE}/api/state`);
+      const { data } = await apiClient.get(`/state`);
       setState(data);
     } catch (error) {
       showModal(error.response?.data?.message || 'Failed to fetch state');
@@ -47,8 +47,8 @@ const CertificateView = () => {
     formData.append('certificate', file); // must match backend
 
     try {
-      const { data } = await axios.post(
-        `${API_BASE}/api/state/certificate/${round}`,
+      const { data } = await apiClient.post(
+        `/state/certificate/${round}`,
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
+import { CardSkeleton } from '../../components/Skeleton';
 
 const ResultsView = () => {
 
@@ -17,11 +18,11 @@ const ResultsView = () => {
       const fetchResultsData = async () => {
         try {
           setLoading(true);
-          const stateRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/state');
+          const stateRes = await apiClient.get('/state');
           setHackathonState(stateRes.data);
 
           if (stateRes.data.round1Status === 'Completed') {
-            const resultsRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams/results/1');
+            const resultsRes = await apiClient.get('/teams/results/1');
             setRankedTeams(resultsRes.data);
           }
         } catch (error) {
@@ -39,9 +40,8 @@ const ResultsView = () => {
     setIsDownloading(true);
 
     try {
-      const response = await axios.get(
-        `https://hackathon-website-7e35.onrender.com
-/api/download?filepath=${path.replace(/\\/g, '/')}`,
+      const response = await apiClient.get(
+        `/download?filepath=${path.replace(/\\/g, '/')}`,
         { responseType: 'blob' }
       );
 
@@ -65,11 +65,11 @@ const ResultsView = () => {
   };
 
   if (!user) {
-    return <p className="text-[#9AE6C7] text-center">Loading user...</p>;
+    return <CardSkeleton />;
   }
 
   if (loading) {
-    return <p className="text-[#9AE6C7] text-center animate-pulse">Loading results...</p>;
+    return <CardSkeleton />;
   }
 
   if (!hackathonState || hackathonState.round1Status !== 'Completed') {

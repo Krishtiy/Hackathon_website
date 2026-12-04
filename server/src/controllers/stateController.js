@@ -1,10 +1,11 @@
 const State = require('../models/State');
+const { getOrSetCache, invalidateCache } = require('../services/cacheService');
 
-// @desc    Get the current hackathon state
+// @desc    Get the current hackathon state (cached 30s in Redis)
 // @route   GET /api/state
 const getHackathonState = async (req, res) => {
   try {
-    const state = await State.get();
+    const state = await getOrSetCache('hackathon:state', 30, () => State.get());
     res.json(state);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
@@ -28,6 +29,7 @@ const updateRound1State = async (req, res) => {
       state.round1Deadline = oneWeek;
     }
     await state.save();
+    await invalidateCache('hackathon:state');
     res.json(state);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
@@ -51,6 +53,7 @@ const updateRound2State = async (req, res) => {
       state.round2Deadline = twoWeeks;
     }
     await state.save();
+    await invalidateCache('hackathon:state');
     res.json(state);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
@@ -78,6 +81,7 @@ const uploadCertificate = async (req, res) => {
     }
     
     await state.save();
+    await invalidateCache('hackathon:state');
     res.json({ message: 'Certificate uploaded successfully', state });
 
   } catch (error) {

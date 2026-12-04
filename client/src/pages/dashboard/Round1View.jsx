@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
@@ -17,7 +17,7 @@ const Round1View = () => {
 
   const fetchHackathonState = async () => {
     try {
-      const stateRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/state');
+      const stateRes = await apiClient.get('/state');
       setHackathonState(stateRes.data);
     } catch (error) {
       console.error("Failed to poll state:", error);
@@ -28,14 +28,14 @@ const Round1View = () => {
     try {
       setLoading(true);
 
-      const stateRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/state');
+      const stateRes = await apiClient.get('/state');
       setHackathonState(stateRes.data);
 
-      const teamRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/teams/myteam');
+      const teamRes = await apiClient.get('/teams/myteam');
       setTeam(teamRes.data);
 
       try {
-        const subRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/quiz/my-submission/1');
+        const subRes = await apiClient.get('/quiz/my-submission/1');
         setMySubmission(subRes.data.submission);
         setTotalQuestions(subRes.data.totalQuestions);
       } catch {
@@ -61,7 +61,7 @@ const Round1View = () => {
     }
     
     try {
-      const { data } = await axios.get('https://hackathon-website-7e35.onrender.com/api/quiz/start/1');
+      const { data } = await apiClient.get('/quiz/start/1');
       navigate('/quiz/1', { state: { quizData: data } });
     } catch (error) {
       showModal(error.response?.data?.message || 'Failed to start quiz');

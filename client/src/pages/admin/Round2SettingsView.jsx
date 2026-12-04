@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import apiClient from '../../utils/apiClient';
 import { useAppContext } from '../../context/AppContext';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
@@ -23,11 +23,11 @@ const Round2SettingsView = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const stateRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/state');
+      const stateRes = await apiClient.get('/state');
       setRoundState(stateRes.data);
 
       try {
-        const pRes = await axios.get('https://hackathon-website-7e35.onrender.com/api/questions?round=2');
+        const pRes = await apiClient.get('/questions?round=2');
         if (pRes.data.length > 0) {
           const p = pRes.data[0];
           setProblem(p);
@@ -50,7 +50,7 @@ const Round2SettingsView = () => {
     if (!window.confirm(`Set Round 2 to "${status}" ?`)) return;
 
     try {
-      const { data } = await axios.post("https://hackathon-website-7e35.onrender.com/api/state/round2", { status });
+      const { data } = await apiClient.post("/state/round2", { status });
       setRoundState(data);
       showModal(`Round 2 is now ${status}`, "success");
     } catch (error) {
@@ -73,10 +73,10 @@ const Round2SettingsView = () => {
 
     try {
       if (problem) {
-        await axios.put(`https://hackathon-website-7e35.onrender.com/api/questions/${problem._id}`, payload);
+        await apiClient.put(`/questions/${problem._id}`, payload);
         showModal("Problem Updated Successfully!", "success");
       } else {
-        await axios.post("https://hackathon-website-7e35.onrender.com/api/questions", payload);
+        await apiClient.post("/questions", payload);
         showModal("Problem Created Successfully!", "success");
       }
 

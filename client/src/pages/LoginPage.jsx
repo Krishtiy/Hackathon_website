@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { useNavigate, Link } from 'react-router-dom';
 import Button from '../components/Button';
-import axios from 'axios';
+import apiClient from '../utils/apiClient';
 
 const LoginPage = () => {
   const { login, showModal } = useAppContext();
@@ -19,10 +19,7 @@ const LoginPage = () => {
     }
 
     try {
-      const response = await axios.post(
-        'https://hackathon-website-7e35.onrender.com/api/auth/login',
-        { email, password }
-      );
+      const response = await apiClient.post('/auth/login', { email, password });
 
       const { token, ...userData } = response.data;
       login(token, userData);
